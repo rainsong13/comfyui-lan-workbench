@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>局域网生成工作台</title><link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">生成工作台</div>
+    <nav aria-label="主导航">
+      <button class="tab active" data-tab="create">生图</button>
+      <button class="tab" data-tab="queue-page">队列 <span id="queue-badge">…</span></button>
+      <button class="tab" data-tab="models-page">模型设置</button>
+      <button class="tab" data-tab="api-page">API 设置</button>
+    </nav>
+  </header>
+  <div class="container">
+    <section id="create" class="page active">
+      <h1>图片与视频生成</h1><p>参考图和提示词提交至主机；所有设备共用一个任务队列。</p>
+      <main>
+        <label for="model">模型</label><select id="model"></select>
+        <label for="images">参考图片（最多 3 张；需要参考图的工作流至少 1 张）</label>
+        <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="选择或拖入参考图片">拖拽图片到这里，或点击选择<input id="images" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden></div>
+        <div id="preview" class="preview"></div>
+        <label for="prompt">提示词或编辑指令</label><textarea id="prompt" placeholder="描述画面，或说明参考图需要如何修改"></textarea>
+        <div class="inline"><label class="checkbox"><input id="polish-enabled" type="checkbox"> 提交前使用 AI 润色提示词</label><button id="polish-now" class="secondary" type="button">润色并预览</button></div>
+        <p id="polish-status" class="hint" role="status"></p>
+        <div class="grid">
+          <div><label for="width">宽度</label><input id="width" type="number" min="64" max="4096" step="8" value="768"></div>
+          <div><label for="height">高度</label><input id="height" type="number" min="64" max="4096" step="8" value="768"></div>
+          <div><label for="count">数量</label><select id="count"><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
+          <div><label for="seed">随机种子</label><input id="seed" type="number" value="-1" min="-1"></div>
+        </div>
+        <p class="hint">尺寸与参数取决于所接入的工作流。首次加载或切换模型可能增加耗时。</p>
+        <button id="run">加入队列</button><div id="status" role="status"></div><div id="results"></div>
+      </main>
+    </section>
+    <section id="queue-page" class="page"><h1>任务队列</h1><p id="queue-summary">正在读取…</p><div id="queue-list"></div></section>
+    <section id="models-page" class="page">
+      <h1>模型设置</h1><p>把 ComfyUI 里已配置好的工作流接入本服务：先放好模型文件，再登记「模型文件 + API 工作流 + 字段绑定」。接入后即可在生图页选择该模型。</p>
+      <div id="model-cards" class="cards"></div>
+      <main>
+        <h2>接入一个模型</h2>
+        <label for="model-name">显示名称</label><input id="model-name" placeholder="例如：FLUX.2 文生图">
+        <label for="model-file">模型文件</label><select id="model-file"></select>
+        <label for="model-workflow">ComfyUI API 格式工作流 JSON</label><input id="model-workflow" type="file" accept=".json,application/json">
+        <p class="hint">在 ComfyUI 中「导出(API 格式)」得到 JSON，图片或视频工作流均可。下方填写节点 ID 与输入字段，格式为 <code>节点ID.字段名</code>；提示词必填，其余按工作流需要填写。需要参考图的工作流请填「参考图」绑定。</p>
+        <div class="bind-grid">
+          <div><label for="bind-prompt">提示词 *</label><input id="bind-prompt" placeholder="例如 6.text"></div>
+          <div><label for="bind-model">模型文件</label><input id="bind-model" placeholder="例如 1.unet_name"></div>
+          <div><label for="bind-seed">种子</label><input id="bind-seed" placeholder="例如 8.noise_seed"></div>
+          <div><label for="bind-image">参考图</label><input id="bind-image" placeholder="例如 3.image"></div>
+          <div><label for="bind-width">宽度</label><input id="bind-width" placeholder="例如 5.width"></div>
+          <div><label for="bind-height">高度</label><input id="bind-height" placeholder="例如 5.height"></div>
+        </div>
+        <button id="save-model">接入模型</button><p id="model-status" role="status"></p>
+      </main>
+    </section>
+    <section id="api-page" class="page">
+      <h1>API 设置</h1><p>用于 AI 润色提示词，采用 OpenAI 兼容的 <code>/chat/completions</code> 接口。设置保存在部署主机，Key 不会回显。</p>
+      <main>
+        <label for="api-base">API 基础地址</label><input id="api-base" placeholder="https://api.openai.com/v1">
+        <label for="api-model">模型名称</label><input id="api-model" placeholder="例如 gpt-4o-mini">
+        <label for="api-key">API Key</label><input id="api-key" type="password" autocomplete="new-password" placeholder="留空则保留已保存的 Key">
+        <label for="api-system-prompt">固定给 LLM 的提示词</label><textarea id="api-system-prompt" rows="5" placeholder="说明如何润色用户提示词"></textarea>
+        <p class="hint">这段文字作为 system 消息发送；生图页输入的内容作为 user 消息发送。</p>
+        <button id="save-api">保存 API 设置</button><p id="api-status" role="status"></p>
+      </main>
+    </section>
+  </div>
+  <script src="/app.js" defer></script>
+</body>
+</html>

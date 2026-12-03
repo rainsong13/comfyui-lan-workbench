@@ -1,0 +1,27 @@
+# ===== 依赖（ComfyUI 便携包、模型，不提交）=====
+/ComfyUI_windows_portable/
+/models/
+/downloads/
+
+# ===== 工作流（在 ComfyUI 中自行配置，不提交）=====
+/workflows/
+
+# 旧的内置模型清单（已改为用户自行接入模型）
+/MODEL_MANIFEST.md
+
+# ===== 运行时产物与个人数据（API Key、日志、生成图片）=====
+/outputs/
+/logs/
+/settings.json
+/settings.json.tmp
+
+# ===== Python / 编辑器 / 系统 =====
+__pycache__/
+*.py[cod]
+*.log
+*.pid
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
